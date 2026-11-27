@@ -21,7 +21,6 @@ export default function MessageList({ messages, interim }: Props) {
         {messages.map(m => (
           <p key={m.id} className={`message ${m.via}`}>
             {m.text}
-            {m.intent && <span className="intent" title={`${Math.round(m.intent.score * 100)}% confident`}>{m.intent.caption}</span>}
           </p>
         ))}
         {interim && <p className="message voice interim">{interim}</p>}

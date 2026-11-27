@@ -105,6 +105,9 @@ export default function BlobAssistant() {
     };
   }, [pressDown, pressUp]);
 
+  // the most recent thing the character understood, shown under its body
+  const latest = [...messages].reverse().find(m => m.intent);
+
   const allText = messages.map(m => m.text).join('\n');
   const copy = async () => {
     if (!allText) return;
@@ -133,6 +136,17 @@ export default function BlobAssistant() {
         />
         {/* status sits on top of the character instead of between it and the text */}
         <p className={`blob-status${listening ? ' on' : ''}`} role="status">{status.text}</p>
+        {/* what it understood from the last phrase; keyed so it re-animates on every change */}
+        {latest?.intent && (
+          <p
+            key={latest.id}
+            className="blob-intent"
+            aria-live="polite"
+            title={`${Math.round(latest.intent.score * 100)}% confident`}
+          >
+            {latest.intent.caption}
+          </p>
+        )}
       </MorphBlob>
 
       <MessageList messages={messages} interim={interim} />

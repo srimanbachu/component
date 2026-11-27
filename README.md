@@ -28,7 +28,7 @@ The first load downloads the speech model (about 200 MB), then the word model (a
 | Stop moving the cursor | Holds still and blinks a little more often |
 | Tap the blob or press Space | Starts or stops listening: rainbow orbits appear and pulse with your voice |
 | Hold the blob or Space | Push to talk |
-| Say something | The phrase appears with what it was understood as (e.g. `GREETING`), and the blob reacts to it: |
+| Say something | The phrase appears as text, what it was understood as (e.g. `GREETING`) shows under the character, and the blob reacts to it: |
 | …a greeting | happy squint with a hop |
 | …a question | thinking dots, then big curious eyes |
 | …excitement | "!" then a bouncy smile inside the orbits |

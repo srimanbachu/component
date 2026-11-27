@@ -197,6 +197,29 @@ html, body {
   .blob-status.on::before { animation: none; }
 }
 
+/* what the character understood from the last phrase, under its body */
+.blob-intent {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
+  animation: intent-in 0.4s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes intent-in {
+  from { opacity: 0; transform: translate(-50%, -6px); filter: blur(3px); }
+  to   { opacity: 1; transform: translate(-50%, 0);    filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob-intent { animation: none; transform: translateX(-50%); }
+}
+
 /* hit area covers just the body (radius 150 of a 600 viewBox = 25%) */
 .blob-wrap .orb-hit { inset: 25%; }
 
@@ -278,17 +301,6 @@ html, body {
   animation: message-in 0.35s cubic-bezier(.2, .8, .2, 1);
 }
 .message.interim { color: var(--muted); animation: none; }
-/* what the character understood, shown quietly after each phrase */
-.message .intent {
-  margin-left: 0.6em;
-  font-size: 0.62em;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  vertical-align: 0.15em;
-  white-space: nowrap;
-  animation: message-in 0.35s cubic-bezier(.2, .8, .2, 1);
-}
 @keyframes message-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
