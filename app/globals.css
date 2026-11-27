@@ -326,6 +326,36 @@ html, body {
 .assistant .chip:active { transform: scale(0.97); }
 .assistant .chip:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
+/* character picker: three little portraits in one soft pill */
+.assistant .controls { align-items: center; }
+.picker {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.pick {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(10, 10, 10, 0.32);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, transform 0.15s;
+}
+.pick svg { width: 22px; height: 22px; }
+.pick:hover { color: rgba(10, 10, 10, 0.6); }
+.pick[aria-checked="true"] { color: var(--fg); background: rgba(10, 10, 10, 0.06); }
+.pick:active { transform: scale(0.92); }
+.pick:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+
 @media (prefers-reduced-motion: reduce) {
   .message { animation: none; }
 }

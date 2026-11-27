@@ -1,15 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import MorphBlob, { type MorphBlobHandle } from './MorphBlob';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Character, { CHARACTERS, CharacterThumb, isCharacterId, type CharacterHandle, type CharacterId } from './Character';
 import MessageList, { type Message } from './MessageList';
 import { VoiceEngine, type Status } from '@/lib/voice/VoiceEngine';
 import { IntentClassifier } from '@/lib/intent/IntentClassifier';
 
 const HOLD_MS = 350; // pressing the blob longer than this = push-to-talk
+const CHARACTER_KEY = 'assistant.character';
 
 export default function BlobAssistant() {
-  const blob = useRef<MorphBlobHandle>(null);
+  const blob = useRef<CharacterHandle>(null);
   const engine = useRef<VoiceEngine | null>(null);
   const nextId = useRef(1);
 
@@ -18,6 +19,19 @@ export default function BlobAssistant() {
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [character, setCharacter] = useState<CharacterId>('blob');
+
+  // remember the chosen character; read before paint so a saved pick doesn't flash the blob first
+  useLayoutEffect(() => {
+    try {
+      const saved = localStorage.getItem(CHARACTER_KEY);
+      if (isCharacterId(saved)) setCharacter(saved);
+    } catch { /* storage blocked */ }
+  }, []);
+  const chooseCharacter = (id: CharacterId) => {
+    setCharacter(id);
+    try { localStorage.setItem(CHARACTER_KEY, id); } catch { /* storage blocked */ }
+  };
 
   /* ---------- speech + word understanding ---------- */
   useEffect(() => {
@@ -120,7 +134,7 @@ export default function BlobAssistant() {
 
   return (
     <main className="stage assistant">
-      <MorphBlob ref={blob} listening={listening}>
+      <Character ref={blob} id={character} listening={listening}>
         <button
           className="orb-hit"
           aria-label={listening ? 'Stop listening' : 'Start listening'}
@@ -147,11 +161,27 @@ export default function BlobAssistant() {
             {latest.intent.caption}
           </p>
         )}
-      </MorphBlob>
+      </Character>
 
       <MessageList messages={messages} interim={interim} />
 
       <div className="controls">
+        <div className="picker" role="radiogroup" aria-label="Character">
+          {CHARACTERS.map(c => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={character === c.id}
+              aria-label={c.name}
+              title={c.name}
+              className="pick"
+              onClick={() => chooseCharacter(c.id)}
+            >
+              <CharacterThumb id={c.id} />
+            </button>
+          ))}
+        </div>
         <button className="chip" type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
         <button className="chip" type="button" onClick={() => { setMessages([]); engine.current?.clear(); }}>Clear</button>
       </div>

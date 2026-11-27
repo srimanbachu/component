@@ -41,6 +41,17 @@ The first load downloads the speech model (about 200 MB), then the word model (a
 
 **Copy** and **Clear** sit at the bottom of the page. Users with *reduce motion* turned on get gentler movement.
 
+### Choosing a character
+
+The picker next to Copy/Clear swaps the blob for one of two logo characters: the **round logo** (a disc with an infinity-shaped eye) or the **tail logo** (a round body with a curled tail and two eyes). Your pick is remembered in this browser.
+
+The logos keep their exact outline instead of morphing. They hop, squash, lean and spin on springs, and turn their heads toward the cursor in fake 3D, like the blob: the eyes (split out of the logo's cut-outs) are painted onto a sphere, so they slide across the face, foreshorten toward the rim and tilt near the poles, while the tail logo's tail sits behind the head and swings the other way. The eyes also blink and squint.
+
+Each logo has its own listening look, in the blob's orbit colours:
+
+- **Round logo: eclipse corona.** A ring of rainbow bars grows around the black disc and dances like an audio visualiser with your voice, its colours slowly rotating.
+- **Tail logo: sonar ripples.** Rainbow arcs ripple out of its face in the direction it's looking, faster and stronger as you talk (an extra one on every burst of speech), and its tail wags harder the louder you are. They respond to the same input as the blob: listening, voice level, press and hold, and a reaction for each understood intent (a hop for a greeting, a head tilt for a question, a wobble for confusion, a spin for "make something", and so on).
+
 ## The bird (`/bird`)
 
 | Action | What happens |
@@ -61,6 +72,8 @@ app/
 components/
   BlobAssistant.tsx     blob page: wires blob, voice engine, messages, copy/clear
   MorphBlob.tsx         <svg> host + imperative handle for the blob animator
+  LogoCharacter.tsx     same handle, for the logo characters
+  Character.tsx         character list, switcher and picker thumbnails
   MessageList.tsx       spoken messages with live voice preview
   VoiceBird.tsx         bird page
   Bird.tsx, Transcript.tsx, TranscriptControls.tsx
@@ -71,6 +84,10 @@ lib/
   blob/orbits.ts        rainbow ribbons split into behind/in-front halves
   blob/BlobAnimator.ts  springs + SVG drawing
   blob/InteractiveBlob.ts  cursor, blink, listening state, reactions
+  characters/logos.ts  logo outlines + eyes, split from the supplied SVGs
+  characters/LogoAnimator.ts  springs, cursor, blink and reactions for a logo
+  characters/headTurn.ts  3D head turn: eyes on a sphere, tail behind the head
+  characters/listenEffects.ts  listening looks: corona (round) and ripples (tail)
   intent/intents.ts     intent labels + picker for zero-shot results
   intent/IntentClassifier.ts  page-side client for the intent worker
   bird/geometry.ts, bird/BirdAnimator.ts
