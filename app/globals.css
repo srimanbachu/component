@@ -1,0 +1,361 @@
+:root {
+  /* Figma "Frame 1" (2:10): white canvas, bird body #0A0A0A */
+  --bg: #ffffff;
+  --fg: #0a0a0a;
+  --muted: rgba(10, 10, 10, 0.42);
+  --line: rgba(10, 10, 10, 0.1);
+  --orb: min(46vmin, 360px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4vh 16px 3vh;
+  gap: 2vh;
+}
+
+/* ---------- Bird ---------- */
+.orb-wrap {
+  position: relative;
+  width: var(--orb);
+  height: var(--orb);
+  flex-shrink: 0;
+  margin-top: 6vh;
+}
+
+.bird {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* listening indicator: a soft ring that pulses behind the bird */
+.orb-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 1.5px solid var(--fg);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+.orb-wrap.listening::before {
+  animation: ring 1.8s ease-out infinite;
+}
+@keyframes ring {
+  0%   { opacity: 0.35; transform: scale(0.95); }
+  100% { opacity: 0;    transform: scale(1.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-wrap.listening::before { animation: none; opacity: 0.25; transform: scale(1.08); }
+}
+
+.orb-hit {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.orb-hit:focus-visible { outline: 1px solid var(--muted); outline-offset: 8px; }
+
+/* ---------- Status ---------- */
+.status {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-height: 1.2em;
+  transition: color 0.3s;
+}
+.listening ~ .status, .status.on { color: var(--fg); }
+
+/* ---------- Transcript ---------- */
+.transcript {
+  width: min(720px, 100%);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 4px;
+  border-top: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  scrollbar-width: none;
+}
+.transcript::-webkit-scrollbar { display: none; }
+
+.placeholder {
+  color: var(--muted);
+  text-align: center;
+  font-size: 15px;
+}
+
+.text {
+  font-size: clamp(18px, 2.4vw, 24px);
+  line-height: 1.55;
+  font-weight: 300;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.interim { color: var(--muted); }
+
+/* ---------- Controls ---------- */
+.controls { display: flex; gap: 10px; }
+
+.chip {
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.chip:hover { color: var(--fg); border-color: var(--muted); }
+
+/* =========================================================
+   Morphing blob assistant (home page)
+   ========================================================= */
+.assistant {
+  --blob: min(54vmin, 440px);
+  background: #fafafa;           /* the reference clip's off-white */
+  gap: 1.4vh;
+  padding-bottom: 2.5vh;
+}
+
+.blob-wrap {
+  position: relative;
+  width: var(--blob);
+  height: var(--blob);
+  flex-shrink: 0;
+}
+.blob {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* status label on top of the character; a pulsing dot while listening */
+.blob-status {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
+  transition: color 0.3s;
+}
+.blob-status.on { color: var(--fg); }
+.blob-status.on::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e5484d;
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob-status.on::before { animation: none; }
+}
+
+/* what the character understood from the last phrase, under its body */
+.blob-intent {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
+  animation: intent-in 0.4s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes intent-in {
+  from { opacity: 0; transform: translate(-50%, -6px); filter: blur(3px); }
+  to   { opacity: 1; transform: translate(-50%, 0);    filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob-intent { animation: none; transform: translateX(-50%); }
+}
+
+/* hit area covers just the body (radius 150 of a 600 viewBox = 25%) */
+.blob-wrap .orb-hit { inset: 25%; }
+
+/* ---------- messages ---------- */
+.messages-wrap {
+  --blur-h: clamp(56px, 13vh, 130px);  /* height of the blurred band at the top */
+  position: relative;
+  width: min(640px, 100%);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* the full band height is padding, so text only enters the blur when it scrolls up */
+  padding: var(--blur-h) 4px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Text blurs as it rises (see .messages-blur) and has fully faded out
+     before it reaches the clip edge, so the cut-off never shows as a line. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 8%, #000 calc(var(--blur-h) * 0.85), #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 8%, #000 calc(var(--blur-h) * 0.85), #000 calc(100% - 14px), transparent 100%);
+  scrollbar-width: none;
+}
+.messages::-webkit-scrollbar { display: none; }
+/* new messages stack from the bottom, right under the character's status */
+.messages > :first-child { margin-top: auto; }
+
+/* Progressive blur, dispersed: seven backdrop-filter layers with wide,
+   overlapping ramps (no visible steps), side edges feathered so the band
+   has no box outline, and the very top dissolving into the page colour. */
+.messages-blur {
+  position: absolute;
+  top: 0;
+  left: -48px;
+  right: -48px;
+  height: var(--blur-h);
+  pointer-events: none;
+  z-index: 1;
+}
+.messages-blur span {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  /* vertical ramp × horizontal feather */
+  -webkit-mask-image:
+    linear-gradient(to top, transparent var(--from), #000 var(--to)),
+    linear-gradient(to right, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to top, transparent var(--from), #000 var(--to)),
+    linear-gradient(to right, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+  mask-composite: intersect;
+}
+.messages-blur span:nth-child(1) { --b: 0.6px; --from: 0%;  --to: 35%; }
+.messages-blur span:nth-child(2) { --b: 1.2px; --from: 10%; --to: 45%; }
+.messages-blur span:nth-child(3) { --b: 2.2px; --from: 22%; --to: 58%; }
+.messages-blur span:nth-child(4) { --b: 3.5px; --from: 34%; --to: 70%; }
+.messages-blur span:nth-child(5) { --b: 5.5px; --from: 46%; --to: 82%; }
+.messages-blur span:nth-child(6) { --b: 8px;   --from: 58%; --to: 92%; }
+/* last layer also tints toward the background so the top edge melts away */
+.messages-blur span:nth-child(7) {
+  --b: 12px; --from: 70%; --to: 100%;
+  background: linear-gradient(to top, transparent 70%, rgba(250, 250, 250, 0.85) 100%);
+}
+
+.message {
+  align-self: center;
+  max-width: 100%;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.5;
+  font-weight: 350;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: message-in 0.35s cubic-bezier(.2, .8, .2, 1);
+}
+.message.interim { color: var(--muted); animation: none; }
+@keyframes message-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- bottom buttons: no border, just a soft shadow ---------- */
+.assistant .controls {
+  margin-top: auto;
+  padding-bottom: 4px;
+}
+.assistant .chip {
+  border: 0;
+  background: #fff;
+  color: rgba(10, 10, 10, 0.6);
+  padding: 9px 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.08);
+  transition: color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.assistant .chip:hover {
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.assistant .chip:active { transform: scale(0.97); }
+.assistant .chip:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* character picker: three little portraits in one soft pill */
+.assistant .controls { align-items: center; }
+.picker {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.pick {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(10, 10, 10, 0.32);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, transform 0.15s;
+}
+.pick svg { width: 22px; height: 22px; }
+.pick:hover { color: rgba(10, 10, 10, 0.6); }
+.pick[aria-checked="true"] { color: var(--fg); background: rgba(10, 10, 10, 0.06); }
+.pick:active { transform: scale(0.92); }
+.pick:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .message { animation: none; }
+}
