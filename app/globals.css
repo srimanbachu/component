@@ -337,7 +337,22 @@ html, body {
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.08);
 }
+.picker { position: relative; }
+.pick-glider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.07);
+  /* 30px button + 2px gap per step; slight overshoot so it lands softly */
+  transform: translateX(calc(var(--pick, 0) * 32px));
+  transition: transform 0.45s cubic-bezier(.34, 1.4, .64, 1);
+  pointer-events: none;
+}
 .pick {
+  position: relative;
   display: grid;
   place-items: center;
   width: 30px;
@@ -350,12 +365,144 @@ html, body {
   cursor: pointer;
   transition: color 0.2s, background 0.2s, transform 0.15s;
 }
-.pick svg { width: 22px; height: 22px; }
+.pick svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.45s cubic-bezier(.34, 1.56, .64, 1);
+}
 .pick:hover { color: rgba(10, 10, 10, 0.6); }
-.pick[aria-checked="true"] { color: var(--fg); background: rgba(10, 10, 10, 0.06); }
-.pick:active { transform: scale(0.92); }
+.pick:hover svg { transform: scale(1.08); }
+.pick[aria-checked="true"] { color: var(--fg); }
+.pick[aria-checked="true"] svg { animation: pick-pop 0.5s cubic-bezier(.34, 1.56, .64, 1); }
+.pick:active { transform: scale(0.88); }
+@keyframes pick-pop {
+  0%   { transform: scale(0.7) rotate(-12deg); }
+  60%  { transform: scale(1.15) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* switching characters: the old one shrinks and blurs away, the new one springs in */
+.swap-out .blob { animation: char-out 0.18s cubic-bezier(.4, 0, 1, 1) both; }
+.swap-in .blob  { animation: char-in 0.56s cubic-bezier(.34, 1.45, .64, 1) both; }
+@keyframes char-out {
+  to { opacity: 0; transform: scale(0.72) translateY(4%); filter: blur(6px); }
+}
+@keyframes char-in {
+  0%   { opacity: 0; transform: scale(0.6) translateY(6%); filter: blur(8px); }
+  45%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
 .pick:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+
+/* "i" button beside the picker, and the how-it-works panel it opens */
+.info-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: rgba(10, 10, 10, 0.5);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.08);
+  transition: color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.info-btn svg { width: 19px; height: 19px; }
+.info-btn:hover, .info-btn[aria-expanded="true"] {
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.info-btn:active { transform: scale(0.92); }
+.info-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.info-panel {
+  position: fixed;
+  left: 50%;
+  bottom: calc(3vh + 56px);
+  z-index: 20;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(70vh, 620px);
+  overflow-y: auto;
+  padding: 20px 20px 18px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 18px 48px rgba(0, 0, 0, 0.16);
+  transform: translateX(-50%);
+  /* grows out of the "i" button (origin set from JS), with a soft settle */
+  transform-origin: var(--origin-x, 50%) 100%;
+  animation: info-in 0.5s cubic-bezier(.16, 1, .3, 1) both;
+}
+.info-panel.closing {
+  pointer-events: none;
+  animation: info-out 0.2s cubic-bezier(.4, 0, 1, 1) both;
+}
+@keyframes info-in {
+  0%   { opacity: 0; transform: translate(-50%, 14px) scale(0.9); filter: blur(6px); }
+  55%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); filter: blur(0); }
+}
+@keyframes info-out {
+  from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
+}
+/* contents drift up one after another once the card is on its way */
+.info-panel > * { animation: info-item 0.45s cubic-bezier(.16, 1, .3, 1) both; }
+.info-panel > :nth-child(1) { animation-delay: 0.06s; }
+.info-panel > :nth-child(2) { animation-delay: 0.1s; }
+.info-panel > :nth-child(3) { animation-delay: 0.14s; }
+.info-panel > :nth-child(4) { animation-delay: 0.17s; }
+.info-panel > :nth-child(5) { animation-delay: 0.2s; }
+.info-panel > :nth-child(6) { animation-delay: 0.22s; }
+.info-panel.closing > * { animation: none; }
+@keyframes info-item {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.info-btn svg { transition: transform 0.4s cubic-bezier(.16, 1, .3, 1); }
+.info-btn[aria-expanded="true"] svg { transform: rotate(360deg); }
+.info-panel h2 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.info-panel h3 {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+.info-steps, .info-notes { padding-left: 18px; display: grid; gap: 6px; color: rgba(10, 10, 10, 0.75); }
+.info-intents { list-style: none; padding: 0; display: grid; gap: 2px; }
+.info-intents li {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.info-intents li:first-child { border-top: 0; }
+.info-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.info-text { display: grid; gap: 1px; }
+.info-example { color: var(--muted); }
+
+@media (max-width: 420px) {
+  .info-intents li { grid-template-columns: 1fr; gap: 2px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .message { animation: none; }
+  .info-panel, .info-panel > * { animation: none; }
+  .info-btn svg { transition: none; }
+  .pick-glider, .pick svg { transition: none; }
+  .pick[aria-checked="true"] svg { animation: none; }
 }

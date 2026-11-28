@@ -1,13 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import Character, { CHARACTERS, CharacterThumb, isCharacterId, type CharacterHandle, type CharacterId } from './Character';
 import MessageList, { type Message } from './MessageList';
+import InfoPanel from './InfoPanel';
 import { VoiceEngine, type Status } from '@/lib/voice/VoiceEngine';
 import { IntentClassifier } from '@/lib/intent/IntentClassifier';
 
 const HOLD_MS = 350; // pressing the blob longer than this = push-to-talk
 const CHARACTER_KEY = 'assistant.character';
+const SWAP_OUT_MS = 180;   // keep in step with .swap-out / .swap-in in globals.css
+const SWAP_IN_MS = 560;
 
 export default function BlobAssistant() {
   const blob = useRef<CharacterHandle>(null);
@@ -19,18 +22,36 @@ export default function BlobAssistant() {
   const [interim, setInterim] = useState('');
   const [listening, setListening] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [character, setCharacter] = useState<CharacterId>('blob');
+  const [character, setCharacter] = useState<CharacterId>('blob');   // the picker's choice
+  const [shown, setShown] = useState<CharacterId>('blob');           // the one on stage (lags during a swap)
+  const [swap, setSwap] = useState<'' | 'out' | 'in'>('');
+  const swapTimers = useRef<number[]>([]);
 
   // remember the chosen character; read before paint so a saved pick doesn't flash the blob first
   useLayoutEffect(() => {
     try {
       const saved = localStorage.getItem(CHARACTER_KEY);
-      if (isCharacterId(saved)) setCharacter(saved);
+      if (isCharacterId(saved)) { setCharacter(saved); setShown(saved); }
     } catch { /* storage blocked */ }
   }, []);
+  useEffect(() => () => swapTimers.current.forEach(clearTimeout), []);
+
+  // the old character shrinks away, then the new one springs in
   const chooseCharacter = (id: CharacterId) => {
+    if (id === character) return;
     setCharacter(id);
     try { localStorage.setItem(CHARACTER_KEY, id); } catch { /* storage blocked */ }
+
+    swapTimers.current.forEach(clearTimeout);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(id); setSwap('');
+      return;
+    }
+    setSwap('out');
+    swapTimers.current = [
+      window.setTimeout(() => { setShown(id); setSwap('in'); }, SWAP_OUT_MS),
+      window.setTimeout(() => setSwap(''), SWAP_OUT_MS + SWAP_IN_MS),
+    ];
   };
 
   /* ---------- speech + word understanding ---------- */
@@ -133,8 +154,8 @@ export default function BlobAssistant() {
   };
 
   return (
-    <main className="stage assistant">
-      <Character ref={blob} id={character} listening={listening}>
+    <main className={`stage assistant${swap ? ` swap-${swap}` : ''}`}>
+      <Character ref={blob} id={shown} listening={listening}>
         <button
           className="orb-hit"
           aria-label={listening ? 'Stop listening' : 'Start listening'}
@@ -166,7 +187,15 @@ export default function BlobAssistant() {
       <MessageList messages={messages} interim={interim} />
 
       <div className="controls">
-        <div className="picker" role="radiogroup" aria-label="Character">
+        <InfoPanel />
+        <div
+          className="picker"
+          role="radiogroup"
+          aria-label="Character"
+          style={{ '--pick': CHARACTERS.findIndex(c => c.id === character) } as CSSProperties}
+        >
+          {/* highlight that slides under the chosen portrait */}
+          <span className="pick-glider" aria-hidden="true" />
           {CHARACTERS.map(c => (
             <button
               key={c.id}
